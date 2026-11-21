@@ -633,6 +633,7 @@ export const augmentEffects = [
     markerEffect("Cursed", false, 5),
     markerEffect("Sluggish", false, 5),
     markerEffect("Paranoid", false, 1),
+    markerEffect("Immunity", false, 1),
     new Effect(
         "Squeamish",
         (context, count, trigger) => {

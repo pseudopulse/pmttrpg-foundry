@@ -482,6 +482,10 @@ export class PTActor extends Actor {
             return 2;
         }
 
+        if (this.augmentEffectCount("Immunity") > 0 && cat != "ST") {
+            return 0;
+        }
+
         let res = Number(this.preFindResistance(type, cat));
 
         if (this.system.staggered) {
@@ -1744,6 +1748,11 @@ export class PTActor extends Actor {
         }
 
         if (this.augmentEffectCount(`${status} Immunity`) > 0) {
+            damage = 0;
+            resText = ` (Immune)`;
+        }
+
+        if (this.augmentEffectCount("Immunity") > 0 && cat == "HP") {
             damage = 0;
             resText = ` (Immune)`;
         }
