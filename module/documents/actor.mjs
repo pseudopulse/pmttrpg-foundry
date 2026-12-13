@@ -1177,6 +1177,15 @@ export class PTActor extends Actor {
             await ctx1.doSmokeAndMirrorsEffect();
         }
 
+        if (ctx1.damageType != "Evade" && ctx1.damageType != "Block" && ctx2.actor.getStatusCount("Thorns") > 0) {
+            let val = await pollUserInputConfirm(ctx2.actor, "Burst [/status/Thorns] Thorns against the attacker?");
+
+            if (val) {
+                await ctx1.actor.takeDamageStatus(ctx2.actor.getStatusCount("Thorns"), "Thorns", "HP", "Takes %DMG% damage from [/status/Thorns] Thorns! (%PHP% -> %HP%)");
+                await ctx2.actor.fireStatusEffect("Thorns");
+            }
+        }
+
         await new Promise(resolve => setTimeout(resolve, 1000));
 
         let hits = 1;

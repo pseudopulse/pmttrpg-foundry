@@ -65,6 +65,7 @@ export class RollContext {
         this.skillUsed = false;
         this.defFollowup = false;
         this.reactive = false;
+        this.aggroRedirect = false;
         //
         this.converted = false;
         //
@@ -1212,6 +1213,7 @@ export class RollContext {
             this.bondTarget = this.modifiers.bondTarget;
             this.defFollowup = this.modifiers.defFollowup;
             this.reactive = this.modifiers.reactive;
+            this.aggroRedirect = this.modifiers.aggroRedirect;
             this.dicePower = Number(this.dicePower) + Number(this.modifiers.powerMod);
         }
 

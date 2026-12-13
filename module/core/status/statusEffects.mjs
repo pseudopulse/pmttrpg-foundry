@@ -271,37 +271,7 @@ export const statusList = [
     }, (count) => {
         return count;
     }, "Deal damage equal to [/status/Shock] Shock to the two closest targets within 2 SQR at the end of the round."),
-
-    new StatusEffect("Blast", Triggers.BURST, async (actor) => {
-        let count = 0;
-        await applyInAoe(actor, 1, async (act) => {
-            await actor.takeDamageStatus(actor.getStatusCount("Blast"), "Blast", "HP", `Takes %DMG% HP damage from ${actor.name}'s [/status/Blast] Blast! (%PHP% -> %HP%)`);
-        }, actor);
-
-        // await actor.takeDamageStatus(actor.getStatusCount("Blast"), "Blast", "HP", `Takes %DMG% HP damage from [/status/Blast] Blast! (%PHP% -> %HP%)`);
-        await actor.setStatus("Blast", 0);
-        await actor.fireStatusEffect("Burn");
-        await actor.fireStatusEffect("Frostbite");
-    }, (count) => {
-        return 0;
-    }, "([/status/Burn] + [/status/Frostbite]) Deal damage equal to [/status/Blast] Blast to all adjacent targets upon reaching 10 [/status/Blast] Blast or dying. Triggers [/status/Burn] Burn and [/status/Frostbite] Frostbite"),
-
-    new StatusEffect("Viral", Triggers.END, async (actor) => {}, (count) => { return count; }, 
-        "([/status/Frostbite] + [/status/Poison]) Increase incoming damage by [/status/Viral] Viral"),
-
-    new StatusEffect("Magnetic", Triggers.END, async (actor) => {}, (count) => { return count; }, 
-        "([/status/Frostbite] + [/status/Shock]) Increase incoming stagger damage by [/status/Magnetic] Magnetic"),
-
-    new StatusEffect("Corrosive", Triggers.END, async (actor) => {}, (count) => { return count; }, 
-        "([/status/Poison] + [/status/Shock]) Nullify stacks of [/status/Protection] Protection equal to [/status/Corrosive] Corrosive"),
-    
-    new StatusEffect("Radiation", Triggers.END, async (actor) => {}, (count) => { return count; }, 
-        "([/status/Burn] + [/status/Shock]) For every 10 [/status/Radiation] Radiation, one Action must be an attack against the nearest ally. All damage dealt is dealt back to this unit"),
-    
-    new StatusEffect("Gas", Triggers.BURST, async (actor) => {
-        
-    }, (count) => { return 0; }, 
-        "([/status/Burn] + [/status/Poison]) When gaining [/status/Gas] Gas, create Toxic Fumes nearby equal to the amount gained."),
+    new StatusEffect("Thorns", Triggers.BURST, async (actor) => { }, (count) => { return 0; }, "You may burst [/status/Thorns] Thorns when hit by an Attack, dealing HP damage to the attacker equal to [/status/Thorns] Thorns and losing all [/status/Thorns] Thorns")
 ];
 
 async function applyInAoe(origin, distance, callback, user) {

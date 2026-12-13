@@ -175,6 +175,9 @@ export let skillEffects = [
     markerEffect("Instant Bind", false, 1, "On Use", (count) => {
         return 'All [/status/Bind] Bind infliction is resolved instantly.'
     }),
+    markerEffect("Instant Thorns", false, 1, "On Use", (count) => {
+        return 'All [/status/Thorns] Thorns infliction is resolved instantly.'
+    }),
     simpleStatusEffect("Bind", true, false),
     new Effect(
         "Press Advantage",
@@ -492,6 +495,33 @@ export let skillEffects = [
             return handleNegativeText(
                 `Gain % [/status/Poise] Poise`,
                 `Inflict % [/status/Poise] Poise`, 
+            count);
+        },
+        ["Clash Win", "Clash Lose"],
+    ),
+    new Effect(
+        `Gain Thorns`,
+        (context, count, trigger) => {
+            context.triggers[trigger].applyInfliction("Thorns", -count, true);
+        },
+        (count) => {
+            return handleNegativeText(
+                `Gain % [/status/Thorns] Thorns next round`,
+                `Inflict % [/status/Thorns] Thorns next round`, 
+            count);
+        },
+        ["Clash Win", "Clash Lose"],
+    ),
+    markerEffect("Thorns+", false, 3),
+    new Effect(
+        `Gain Aggro`,
+        (context, count, trigger) => {
+            context.triggers[trigger].applyInfliction("Aggro", -count, false);
+        },
+        (count) => {
+            return handleNegativeText(
+                `Gain % [/status/Aggro] Aggro`,
+                `Inflict % [/status/Aggro] Aggro`, 
             count);
         },
         ["Clash Win", "Clash Lose"],
@@ -1688,6 +1718,7 @@ export let skillEffects = [
     chargeInflictStatus("Stagger_Fragile", 4, true),
     //
     chargeAllyStatusEffect("Poise", 2, 1, false),
+    chargeAllyStatusEffect("Thorns", 1, 1, true),
     chargeAllyStatusEffect("Strength", 6, 1, true),
     chargeAllyStatusEffect("Endurance", 6, 1, true),
     chargeAllyStatusEffect("Haste", 3, 1, true),
@@ -2187,6 +2218,19 @@ export let skillEffects = [
     markerEffect("Poison+", false, 3),
     skillBonusEffect("Poison", 10, 5, 3),
     skillVigorEffect("Poison", 10, 1, 3),
+    new Effect(
+        "Aggro Bonus",
+        (context, count, trigger) => {
+            if (context.aggroRedirect) {
+                context.dicePower = Number(context.dicePower) + count;
+                context.skillDicePower = Number(context.skillDicePower) + count;
+            }
+        },
+        (count) => {
+            return `Gain ${count} Dice Power if this is reacting to an [/status/Aggro] Aggro redirected attack.`;
+        },
+        ["On Use"], false, 5
+    ),
     new Effect(
         "Strengthening Toxicant",
         (context, count, trigger) => {

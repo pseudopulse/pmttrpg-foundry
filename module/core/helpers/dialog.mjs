@@ -2,7 +2,7 @@ import { getRollContextFromData } from "../../documents/item.mjs";
 import { findActorsOfTeam, getActorToken, getBloodfeast, getDistance, searchByObject } from "../../pmttrpg.mjs";
 import { calculateTechniqueCost } from "../../sheets/item.mjs";
 import { RollContext } from "../combat/rollContext.mjs";
-import { createClashMessage, enrichClashData } from "../helpers/clash.mjs";
+import { createClashMessage, createEffectsMessage, enrichClashData } from "../helpers/clash.mjs";
 import { findByID, getActorUser, sendNetworkMessage } from "./netmsg.mjs";
 import { requestTargeting, TargetType } from "../combat/targeting.mjs";
 import { getCombatantTokens } from "../combat/combatState.mjs";
@@ -115,8 +115,8 @@ export async function getActionModifiers(actor, context) {
                                         input.checked = false;
                                     }
                                 });
-                            case "BondTarget":
-                                data.bondTarget = true;
+                            case "Aggro":
+                                data.aggroRedirect = true;
                             case "Def2H":
                                 data.def2H = true;
                             case "Protect":
@@ -137,8 +137,8 @@ export async function getActionModifiers(actor, context) {
                             case "Adv":
                             case "Disadv":
                                 data.forcedAdvState = 0;
-                            case "BondTarget":
-                                data.bondTarget = false;
+                            case "Aggro":
+                                data.aggroRedirect = false;
                             case "Def2H":
                                 data.def2H = false;
                             case "DefFollowup":
@@ -1171,7 +1171,15 @@ export async function createClashResponse(actor, context) {
                         dialog.close();
                     })
                 }
-            }
+            },
+            discard: {
+                label: "Cancel",
+                callback: () => {
+                    allowClose = true;
+                    dialog.close();
+                    createEffectsMessage(actor.name, "Clash cancelled!");
+                }
+            },
         },
         close: () => {
             if (!allowClose) {
