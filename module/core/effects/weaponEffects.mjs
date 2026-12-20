@@ -3,7 +3,7 @@ import { handleNegativeText } from "../../core/effects/effectHelpers.mjs";
 import { Conditional, RollContext } from "../combat/rollContext.mjs";
 import { pollUserInputOptions } from "../helpers/dialog.mjs";
 import { createEffectsMessage } from "../helpers/clash.mjs";
-import { getActorToken, getAlliesWithinRadius, getAlliesWithinRadiusOfTarget } from "../../pmttrpg.mjs";
+import { getActorToken, getAlliesWithinRadius, getAlliesWithinRadiusOfTarget, getBloodfeast } from "../../pmttrpg.mjs";
 import { pollUserGetGridSpace, pollUserRequestTargeting, requestForcedMovement } from "../combat/movement.mjs";
 import { addHazard, HazardNames, HazardStatusEffects, HazardType } from "../combat/hazards.mjs";
 import { TargetType } from "../combat/targeting.mjs";
@@ -789,13 +789,30 @@ export let weaponEffects = [
                 return;
             }
 
-            let consumed = Math.min(Math.floor(context.actor.getSpentBloodfeast() / 20), 3);
+            let consumed = Math.min(Math.floor(getBloodfeast() / 16), 3);
             if (consumed > 0) {
                 context.dicePower = Number(context.dicePower) + Number(consumed); 
             }
         },
         (count) => {
-            return `Gain 1 Dice Power for every 20 [/status/Consumed_Bloodfeast] Consumed Bloodfeast, up to ${count}.`;
+            return `Gain 1 Dice Power for every 16 [/status/Bloodfeast] Bloodfeast, up to ${count}.`;
+        },
+        ["On Use"]
+    ),
+    new Effect(
+        "Drenched Blade",
+        (context, count, trigger) => {
+            if (context.actor == null) {
+                return;
+            }
+
+            let consumed = Math.min(Math.floor(getBloodfeast() / 16), 3);
+            if (consumed > 0) {
+                context.diceMax = Number(context.diceMax) + Number(consumed); 
+            }
+        },
+        (count) => {
+            return `Gain 1 Dice Max for every 16 [/status/Bloodfeast] Bloodfeast, up to ${count}.`;
         },
         ["On Use"]
     ),

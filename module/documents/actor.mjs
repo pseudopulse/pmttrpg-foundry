@@ -3250,8 +3250,6 @@ export class PTActor extends Actor {
                 createEffectsMessage(this.name, `Recovers ${count} Light from Rejuvenating Blood! (${plight} -> ${light})`);
             }
         }
-
-        await this.applyStatus("Consumed_Bloodfeast", val, 0);
     }
 
     getSpentBloodfeast() {

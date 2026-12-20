@@ -3,7 +3,7 @@ import { handleNegativeText } from "../../core/effects/effectHelpers.mjs";
 import { createEffectsMessage } from "../helpers/clash.mjs";
 import { Conditional } from "../combat/rollContext.mjs";
 import { createAlertBox, pollUserInputOptions, pollUserInputText } from "../helpers/dialog.mjs";
-import { getDistance } from "../../pmttrpg.mjs";
+import { getBloodfeast, getDistance } from "../../pmttrpg.mjs";
 
 export const outfitEffects = [
     new Effect(
@@ -91,6 +91,40 @@ export const outfitEffects = [
     simpleStatusEffect("Poison", false),
     simpleStatusEffect("Shock", false),
     simpleStatusEffect("Terror", false),
+    new Effect(
+        "Coagulated Defense",
+        (context, count, trigger) => {
+            if (context.actor == null) {
+                return;
+            }
+
+            let consumed = Math.min(Math.floor(getBloodfeast() / 16), 3);
+            if (consumed > 0) {
+                context.dicePower = Number(context.dicePower) + Number(consumed); 
+            }
+        },
+        (count) => {
+            return `Gain 1 Dice Power for every 16 [/status/Bloodfeast] Bloodfeast, up to ${count}.`;
+        },
+        ["On Use"]
+    ),
+    new Effect(
+        "Drenched Defense",
+        (context, count, trigger) => {
+            if (context.actor == null) {
+                return;
+            }
+
+            let consumed = Math.min(Math.floor(getBloodfeast() / 16), 3);
+            if (consumed > 0) {
+                context.diceMax = Number(context.diceMax) + Number(consumed); 
+            }
+        },
+        (count) => {
+            return `Gain 1 Dice Max for every 16 [/status/Bloodfeast] Bloodfeast, up to ${count}.`;
+        },
+        ["On Use"]
+    ),
     new Effect(
         "Inflict [Type] Fragile",
         (context, count, trigger) => {
