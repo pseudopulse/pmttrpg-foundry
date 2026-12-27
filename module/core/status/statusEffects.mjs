@@ -223,13 +223,8 @@ export const statusList = [
     new StatusEffect("Delusional_Wonderland", Triggers.NONE, async (actor) => {
         let newCount = actor.getStatusCount("Delusional_Wonderland");
         newCount = Number(newCount - 1);
-
-        if (newCount <= 0) {
-            await actor.stagger();
-        }
-
         await actor.setStatus("Delusional_Wonderland", newCount);
-    }, (count) => { return count; }, "Become staggered when this effect reaches 0"),
+    }, (count) => { return count; }, "Becomes weaker against a certain someone"),
 
     //
     new StatusEffect("Tremor_Fracture", Triggers.NONE, async (actor) => {}, (count) => { return 0; }, "The hit that bursts [/status/Tremor] Tremor is treated as if your ST resistance is one tier higher", true),

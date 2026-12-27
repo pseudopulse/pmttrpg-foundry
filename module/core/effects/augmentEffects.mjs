@@ -915,16 +915,25 @@ export const augmentEffects = [
         "Wonders of Reality",
         (context, count, trigger) => {
             if (context.target != null && context.target.getStatusCount("Delusional_Wonderland") > 0) {
-                context.dicePower = Number(context.dicePower) + 5;
-                context.nonSkillDicePower = Number(context.nonSkillDicePower) + 5;
+                context.dicePower = Number(context.dicePower) + 2;
+                context.nonSkillDicePower = Number(context.nonSkillDicePower) + 2;
             }
         },
         (count) => {
-            return `Gain 5 Dice Power against targets with [/status/PanicBlue] Delusional Wonderland. Reduce the target's [/status/PanicBlue] Delusional Wonderland stack by 1 on hit.`
+            return `Gain 2 Dice Power against targets with [/status/PanicBlue] Delusional Wonderland.`
         },
         ["On Use"], false, 1
     ),
-
+    new Effect(
+        "Sinking Absorb",
+        (context, count, trigger) => {
+            
+        },
+        (count) => {
+            return 'If hit by an ally, absorb all of their Sinking. Do not take any damage or effect from the attack.'
+        },
+        ["Clash Lose"], false, 1
+    ),
     new markerEffect("Use Overcharge", false, 1),
     new markerEffect("Careful Footwork", false, 1),
 
