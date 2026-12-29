@@ -575,6 +575,8 @@ export const augmentEffects = [
     markerEffect(MarkNames[MARKS.Fanaticism], false, 5),
     markerEffect(MarkNames[MARKS.Subjugation], false, 5),
     markerEffect(MarkNames[MARKS.Tending], false, 5),
+    markerEffect("Long-Term Treatment", false, 1),
+    markerEffect("Paramedic", false, 5),
     //
     new Effect(
         `Striker Stance`,

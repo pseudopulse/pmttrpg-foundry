@@ -2249,8 +2249,11 @@ export let skillEffects = [
         },
         ["On Use"], false, 1, false, true
     ),
-    markerEffect("Stimulants", false, 5, "Effective Heal", count => {
-        return `Apply ${count} [/status/Strength] Strength and ${count} [/status/Endurance] Endurance next round.`;
+    markerEffect("Endurance Stimulants", false, 5, "Effective Heal", count => {
+        return `Apply ${count} [/status/Endurance] Endurance next round.`;
+    }),
+    markerEffect("Strength Stimulants", false, 5, "Effective Heal", count => {
+        return `Apply ${count} [/status/Strength] Strength next round.`;
     }),
     markerEffect("Operation", false, 4, "Effective Heal", count => {
         return `Increase healing by ${count * 3} if the target is below ${100 * (1 - (0.2 * count))}% HP.`;
@@ -2385,6 +2388,18 @@ export let skillEffects = [
             return `Deal SP damage equal to [/status/Poison] Poison damage dealt.`;
         },
         ["On Use"], false, 1, false, true
+    ),
+    new Effect(
+        "Ruinous Flux",
+        (context, count, trigger) => {
+            context.events[trigger].push(async (context) => {
+                await context.target.addEffectTrigger("Ruinous Flux");
+            });
+        },
+        (count) => {
+            return `The next time [/status/Poison] Poison triggers, inflict [/status/Ruin] Ruin equal to the damage dealt. Every 10 gained becomes 1 [/status/Devastation] Devastation.`;
+        },
+        ["Clash Win", "Clash Lose"], false, 1, false, true
     ),
     new Effect(
         "Centipede Venom",
@@ -2637,6 +2652,24 @@ export let skillEffects = [
         ["On Use"], false, 1
     ),
     skillBonusEffect("Paralysis", 0, 5, 1),
+    new Effect(
+        `Tears Born of Spite`,
+        (context, count, trigger) => {
+            context.triggers[trigger].modify.push(async (ctx, data) => {
+                let req = 4 * count;
+                if (ctx.target.getStatusCount("Poison") >= req) {
+                    await ctx.target.reduceStatus("Poison", req);
+                }
+
+                data.applyInfliction("Sinking", 2 * count, true);
+            });
+        },
+        (count) => {
+            return `Consume ${4 * count} [/status/Poison] Poison on target to inflict ${count * 2} [/status/Sinking] Sinking next round`;
+        },
+        ["Clash Win", "Clash Lose"],
+        false, 5, false, true
+    ),
 ]
 
 function amplitudeConversion(name) {

@@ -98,6 +98,22 @@ export class PTItemSheet extends ItemSheet {
 
         let text = await pollUserInputText(game.user, 'Paste effect data below (select the square of cells in sheets and hit copy).', 'paste here');
 
+        const rows = text
+            .trim()
+            .split(/\r?\n/)
+            .map(line => line.split("\t").map(x => x.trim()));
+
+        if (rows.some(row => row.some(cell => this.isTrigger(cell)))) {
+            console.log("read v16");
+            await this.loadEffectsFromClipboardv16(text);
+        }
+        else {
+            console.log('read v15');
+            await this.loadEffectsFromClipboardv15(text);
+        }
+    }
+
+    async loadEffectsFromClipboardv15(text) {
         await this.item.update({ "system.effects": [] }, { diff: true, render: true });
 
         let rows = text
@@ -163,6 +179,166 @@ export class PTItemSheet extends ItemSheet {
         }
 
         await this.item.update({ "system.effects": effects }, { diff: true, render: true });
+    }
+
+    async loadEffectsFromClipboardv16(text) {
+        await this.item.update({ "system.effects": [] }, { diff: true, render: true });
+
+        const rows = text
+            .trim()
+            .split(/\r\n|\n|\r/)
+            .map(line => line.split("\t").map(x => x.trim()))[0]
+            .filter(x => x != "");
+
+        const result = [];
+
+        let nameColumns = [];
+
+        for (let i = 0; i < rows.length; i++) {
+            if (this.isTrigger(rows[i])) {
+                continue;
+            }
+
+            if (!Object.is(Number(rows[i]), NaN)) {
+                continue;
+            }
+
+            nameColumns.push(i);
+        }
+
+        let c = 0;
+
+        for (const nameIndex of nameColumns) {
+            c++;
+            const name = rows[nameIndex];
+            if (name == undefined) {
+                continue;
+            }
+
+            let trigger = '';
+            let count = 0;
+
+            let nextNameIndex = nameColumns.find(
+                index => index > nameIndex
+            ) ?? rows.length;
+
+            if (c % 2 != 0) {
+                nextNameIndex = nameColumns.find(
+                    index => index > nextNameIndex
+                ) ?? rows.length;
+            }
+
+            let skipped = c % 2 != 0;
+
+            for (let i = nameIndex; i < nextNameIndex; i++) {
+                if (rows[i] == '' || rows[i] == "") {
+                    continue;
+                }
+
+                if (!isNaN(rows[i])) {
+                    count = Number(rows[i]);
+                }
+
+                if (this.isTrigger(rows[i])) {
+                    if (!skipped) {
+                        skipped = true;
+                        continue;
+                    }
+                    else {
+                        trigger = rows[i];
+                        break;
+                    }
+                }
+            }
+
+            result.push({
+                name: name
+                    .replace(/\([^)]*\)|\[[^\]]*\]/g, '')
+                    .replace(/[^a-zA-Z0-9\s]/g, '')
+                    .trim(),
+                count: count,
+                trigger: trigger
+            });
+        }
+
+        let effects = [];
+
+        for (const effect of result) {
+            let def = getEffectsArray(this.item.type).find(x => x.name === effect.name);
+
+            if (def == null) {
+                let matches = getEffectsArray(this.item.type).filter(x => x.name.includes(effect.name));
+
+                if (matches.length === 0) {
+                    continue;
+                }
+
+                if (matches.length === 1) {
+                    def = matches[0];
+                }
+
+                if (matches.length > 1) {
+                    let options = matches.map(match => ({
+                        name: match.name
+                    }));
+
+                    let eff = await pollUserInputOptions(game.user, `Select possible match for missing effect "${effect.name}"`, options);
+
+                    def = getEffectsArray(this.item.type).find(x => x.name === eff);
+
+                    if (def == null) {
+                        continue;
+                    }
+                }
+            }
+
+            effects.push({
+                name: def.name,
+                trigger: this.matchTrigger(effect.trigger, def),
+                count: Number.isNaN(Number(effect.count))
+                    ? 0
+                    : Number(effect.count),
+                index: effects.length
+            });
+        }
+
+        await this.item.update({ "system.effects": effects }, { diff: true, render: true });
+    }
+
+    matchTrigger(text, effect) {
+        // "Round End", "Clash Win", "Clash Lose", "On Use", "Always Active", "On Crit", "Devastating Hit", 
+        // "Tremor Burst", "Sinking Burst", "Rupture Burst", "Augment Passive", "Combat Start", "Round Start", "Effective Heal"
+
+        let result = "";
+
+        if (text == "On CW") result = "Clash Win";
+        if (text == "On CL") result = "Clash Lose";
+        if (text == "On Use" || (text == "Always Active" && effect.validTriggers.includes("On Use") && !effect.validTriggers.includes("Always Active"))) result = "On Use";
+        if (text == "Always Active" || (text == "On Use" && effect.validTriggers.includes("Always Active") && !effect.validTriggers.includes("On Use"))) result = "Always Active";
+        if (text == "On Burst") {
+            if (effect.validTriggers.includes("Sinking Burst")) result = "Sinking Burst";
+            if (effect.validTriggers.includes("Tremor Burst")) result = "Tremor Burst";
+            if (effect.validTriggers.includes("Rupture Burst")) result = "Rupture Burst";
+            if (effect.validTriggers.includes("Effective Heal")) result = "Effective Heal";
+            if (effect.validTriggers.includes("On Crit")) result = "On Crit";
+            if (effect.validTriggers.includes("Devastating Hit")) result = "Devastating Hit";
+        }
+
+        if (!effect.validTriggers.includes(result)) {
+            result = effect.validTriggers[0];
+        }
+
+        return result;
+    }
+
+    isTrigger(text) {
+        return [
+            "On CW",
+            "On CL",
+            "On Use",
+            "Always Active",
+            "On Burst",
+        ].includes(text);
     }
 
     capitalizeFirstLetter(val) {

@@ -168,7 +168,6 @@ export const outfitEffects = [
     ),
     //
     markerEffect("Heavy Material", true, 5),
-    markerEffect("Paramedic", false, 5),
     new Effect(
         "Padded Clothing",
         (context, count, trigger) => {

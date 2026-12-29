@@ -1901,6 +1901,10 @@ export class PTActor extends Actor {
             let resp = await pollUserInputConfirm(source, `Consume ${count} [/status/Heal_Efficiency] Heal Efficiency to perform an Effective Heal?`);
 
             if (resp) {
+                if (source.augmentEffectCount("Long-Term Treatment") > 0) {
+                    count = await pollUserInputText(source, "How much [/status/Heal_Efficiency] Heal Efficiency to consume?", 1, "number", count, 1);
+                }
+
                 let ctx = fixRollContext(pendingEffectiveHealEffects[source]);
                 let bonus = count;
 
@@ -1913,17 +1917,23 @@ export class PTActor extends Actor {
                         }
                     }
 
-                    if (ctx.hasEffect("Stimulants")) {
-                        let c = ctx.effectCount("Stimulants");
+                    if (ctx.hasEffect("Strength Stimulants")) {
+                        let c = ctx.effectCount("Strength Stimulants");
 
                         await this.applyStatus("Strength", 0, c);
+                        createEffectsMessage(source.name, `Applies ${c} [/status/Strength] Strength next round to ${this.name} from Stimulants!`);
+                    }
+
+                    if (ctx.hasEffect("Endurance Stimulants")) {
+                        let c = ctx.effectCount("Endurance Stimulants");
+
                         await this.applyStatus("Endurance", 0, c);
-                        createEffectsMessage(source.name, `Applies ${c} [/status/Strength] Strength and ${c} [/status/Endurance] Endurance next round to ${this.name} from Stimulants!`);
+                        createEffectsMessage(source.name, `Applies ${c} [/status/Endurance] Endurance next round to ${this.name} from Stimulants!`);
                     }
                 }
 
                 fhp += bonus;
-                await source.setStatus("Heal_Efficiency", 0);
+                await source.setStatus("Heal_Efficiency", Number(source.getStatusCount("Heal_Efficiency")) - count);
                 createEffectsMessage(source.name, `Consumes their [/status/Heal_Efficiency] Heal Efficiency to increase healing by ${bonus}!`);
             }
         }
@@ -2485,7 +2495,7 @@ export class PTActor extends Actor {
             }
         }
 
-        await this.update({ "system.paramedicUses": this.outfitEffectCount("Paramedic") }, { diff: true, render: true });
+        await this.update({ "system.paramedicUses": this.augmentEffectCount("Paramedic") }, { diff: true, render: true });
         await this.update({ "system.rejuvenatingBloodNegative": 0 }, { diff: true, render: true });
 
         if (this.augmentEffectCount("Soothing Mist") > 0) {
@@ -3709,6 +3719,8 @@ export class PTActor extends Actor {
             source: this.system.id,
             targets: targets
         });
+
+        await this.takeDamageStatus(5, "", "SP", "Spends %DMG% SP to use Tearful Tails! (%PSP% -> %SP%)");
     }
 
     async refreshMacroBar() {

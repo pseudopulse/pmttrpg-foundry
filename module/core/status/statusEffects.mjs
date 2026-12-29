@@ -83,6 +83,16 @@ export const statusList = [
                 await actor.takeDamageStatus(dmg, "Poison", "SP", "[/status/Poison] Took %DMG% SP damage from Depressing Bane! (%PSP% -> %SP%)")
             }
 
+            if (await actor.popEffectTrigger("Ruinous Flux")) {
+                let ruin = actor.getStatusCount("Ruin");
+                ruin = Number(ruin) + dmg;
+                let deva = Math.floor(ruin / 10);
+
+                await actor.applyStatus("Devastation", deva);
+                await actor.setStatus("Ruin", Math.max(ruin - (deva * 10), 1));
+                createEffectsMessage(actor.name, `Receives ${Math.max(ruin - (deva * 10), 1)} [/status/Ruin] Ruin and ${deva} [/status/Devastation] Devastation from Ruinous Flux!`);
+            }
+
             if (await actor.popEffectTrigger("Centipede Venom")) {
                 if (Math.floor(dmg / 2) > 0) {
                     await actor.applyStatus("Disarm", Math.floor(dmg / 2));
