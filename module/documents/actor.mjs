@@ -923,6 +923,8 @@ export class PTActor extends Actor {
             }
         };
 
+        let landedCrit = false;
+
         let criticalHit = async (poise, critical) => {
             ctx1.criticalHit = true;
             let allies = getAlliesWithinRadius(ctx1.actor, 3);
@@ -1004,8 +1006,6 @@ export class PTActor extends Actor {
                 createEffectsMessage(ctx1.actor.name, `Rolled ${roll}, failed [/status/Ruin] Ruin check!`);
             }
         }
-
-        let landedCrit = false;
 
         if (!landedDevastating && ctx1.hasEffect("Primer")) {
             await ctx2.actor.cachePrimerEffects(ctx1);
