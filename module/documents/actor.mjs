@@ -1468,7 +1468,8 @@ export class PTActor extends Actor {
     }
 
     async handleClashEmotion(actor, triggers, target, oneSided, context) {
-        let ignoreLoss = context.ignoreEmotionLoss;
+        // let ignoreLoss = context.ignoreEmotionLoss;
+        let ignoreLoss = true;
         if (context.result == "X") {
             ignoreLoss = true;
         
