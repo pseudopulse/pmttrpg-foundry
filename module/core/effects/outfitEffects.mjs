@@ -69,6 +69,7 @@ export const outfitEffects = [
     markerEffect("Bleed Resistance", true, 5),
     markerEffect("Rupture Resistance", true, 5),
     markerEffect("Tremor Resistance", true, 5),
+    markerEffect("Poison Resistance", true, 5),
     markerEffect("Sinking Resistance", true, 5),
     markerEffect("Damage Resistance", true, 3),
     markerEffect("Vital Protections", true, 5),
@@ -91,6 +92,7 @@ export const outfitEffects = [
     simpleStatusEffect("Poison", false),
     simpleStatusEffect("Shock", false),
     simpleStatusEffect("Terror", false),
+    simpleStatusEffect("Heal_Inefficiency", false),
     new Effect(
         "Coagulated Defense",
         (context, count, trigger) => {

@@ -982,6 +982,15 @@ export class PTActor extends Actor {
                     await ctx2.actor.setStatus("Ruin", 1);
                     await ctx2.actor.applyStatus("Devastation", 1);
                     createEffectsMessage(ctx1.actor.name, `Converts target's [/status/Ruin] Ruin into 1 [/status/Devastation] Devastation!`);
+
+                    if (ctx1.hasEffect("Neverending Party")) {
+                        let actors = findActorsOfTeam(ctx2.actor);
+                        createEffectsMessage(ctx1.actor.name, "Applies 2 [/status/Sinking] Sinking to all enemies!");
+
+                        for (let actor of actors) {
+                            await actor.applyStatus("Sinking", 2);
+                        }
+                    }
                 }
                 else {
                     await devastatingHit(ruin, devastation);
@@ -1118,6 +1127,14 @@ export class PTActor extends Actor {
                     await ctx1.actor.applyStatus("Sinking", 0, Math.floor(sinking / 2));
                     createEffectsMessage(ctx1.actor, `Receives ${Math.floor(sinking / 2)} [/status/Sinking] Sinking next round from Pitiful!`);
                 }
+
+                if (landedDevastating && ctx1.hasEffect("Destructive Thoughts")) {
+                    let dmg = Math.floor(sinking / 5);
+
+                    if (dmg > 0) {
+                        await ctx2.actor.takeDamageStatus(dmg * 2, "Devastation", "HP", "Takes %DMG% damage from Destructive Thoughts! (%PHP% -> %HP%)");
+                    }
+                }
             }
 
             if (bursts.tremorBurst && doDamageEffects) {
@@ -1168,9 +1185,17 @@ export class PTActor extends Actor {
         await ctx1.actor.handleClashEmotion(ctx1.actor, ctx1.triggers, ctx2.actor, ctx2.result == "X", ctx1);
         await ctx2.actor.handleClashEmotion(ctx2.actor, ctx2.triggers, ctx1.actor, ctx2.result == "X", ctx2);
 
-        if (!ctx1.ignoreClashEffects && !ctx2.ignoreClashEffects) {
+
+        if (!ctx1.ignoreClashEffects && !ctx2.ignoreClashEffects && !(ctx2.hasEffect("Sinking Absorb") && getActorTeam(ctx2.actor) == getActorTeam(ctx1.actor))) {
             createEffectsMessage(ctx1.actor.name, await ctx1.resolveTriggers(attackerTriggers), true);
             createEffectsMessage(ctx2.actor.name, await ctx2.resolveTriggers(["On Use", "Clash Lose"]), true);
+        }
+
+        if ((ctx2.hasEffect("Sinking Absorb") && getActorTeam(ctx2.actor) == getActorTeam(ctx1.actor))) {
+            let sinkingC = ctx1.actor.getStatusCount("Sinking Absorb");
+            await ctx1.actor.setStatus("Sinking", 0);
+            await ctx2.actor.applyStatus("Sinking", sinkingC);
+            createEffectsMessage(ctx1.actor.name, `Transfers ${sinkingC} [/status/Sinking] Sinking to ${ctx2.actor.name}`);
         }
 
         if (ctx1.hasEffect("Smoke and Mirrors")) {
@@ -1609,6 +1634,12 @@ export class PTActor extends Actor {
 
         if (context.flags.includes("Hazardous Creation")) {
             damage = Math.floor(damage * 0.5);
+        }
+
+        if (context != null && context.actor != null) {
+            if (this.augmentEffectCount("Sinking Absorb") > 0 && getActorTeam(context.actor) == getActorTeam(this)) {
+                damage = 0;
+            }
         }
 
         if (systemData.mostRecentRoll == null || context.result > systemData.mostRecentRoll.context.result) {

@@ -231,9 +231,6 @@ export const statusList = [
         return next;
     }, "Triggers resonance when clashing targets with the same [/status/Rhythm] Rhythm. Proceeds to the next movement on round end"),
     new StatusEffect("Delusional_Wonderland", Triggers.NONE, async (actor) => {
-        let newCount = actor.getStatusCount("Delusional_Wonderland");
-        newCount = Number(newCount - 1);
-        await actor.setStatus("Delusional_Wonderland", newCount);
     }, (count) => { return count; }, "Becomes weaker against a certain someone"),
 
     //

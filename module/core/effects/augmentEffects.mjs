@@ -954,6 +954,17 @@ export const augmentEffects = [
         ["On Use"], false, 1, true
     ),
     new Effect(
+        "Destructive Thoughts",
+        (context, count, trigger) => {
+            
+        },
+        (count) => {
+            return "If the attack triggered [/status/Sinking] Sinking burst, deal 2 damage per 5 [/status/Sinking] Sinking on target."
+        },
+        ["Devastating Hit"], false, 1, true
+    ),
+    markerEffect("Neverending Party", false, 1),
+    new Effect(
         "Useless!",
         (context, count, trigger) => {
             context.triggers["Clash Lose"].applyInfliction("Terror", -count, false);
